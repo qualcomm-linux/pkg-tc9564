@@ -1,0 +1,38 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause
+
+# SEE README.debusine.md BEFORE CHANGING THIS FILE
+
+# Note: in addition to the default branch, this workflow file must also be
+# copied into each packaging branch in order to function as intended.
+
+# This is the untrusted half of Debusine PR CI. For fork PRs it runs with a
+# read-only GITHUB_TOKEN and no repository secrets, regardless of the
+# permissions declared below, so it must not need any. It only generates the
+# source package from the PR head and uploads it as an artifact.
+# debusine-pr-check.yml (trusted, workflow_run) then downloads that artifact
+# as data, submits it to Debusine, and does all commit-status reporting.
+
+name: Debusine PR Hook
+
+on:
+  pull_request:
+    branches:
+      - 'qli/debian/**'
+      - 'qli-staging/debian/**'
+      - 'qcom/debian/**'
+
+permissions:
+  contents: read
+
+jobs:
+  source-package:
+    name: Source package
+    if: ${{ vars.DEBUSINE_WORKFLOWS_DISABLED != 'true' }}
+    permissions:
+      contents: read
+      packages: read
+    uses: qualcomm-linux/qli-ci/.github/workflows/debusine-source-package.yml@main
+    with:
+      target_branch: ${{ github.base_ref }}
+      qli-ci-ref: main
